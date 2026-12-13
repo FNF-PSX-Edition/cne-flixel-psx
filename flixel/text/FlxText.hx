@@ -1074,6 +1074,33 @@ class FlxText extends FlxSprite
 					curDelta += delta;
 				}
 
+			case OUTLINE_CARDINAL:
+				// Render an outline around the text
+				// (do 4 offset draw calls just in all cardinal directions)
+				applyFormats(_formatAdjusted, true);
+
+				var graphic:BitmapData = _hasBorderAlpha ? _borderPixels : graphic.bitmap;
+				final iterations = FlxMath.maxInt(1, Std.int(borderSize * borderQuality));
+				var i = iterations + 1;
+				while (i-- > 1)
+				{
+					final curDelta = borderSize / iterations * i;
+					_matrix.translate(-curDelta, 0);
+					drawTextFieldTo(graphic);
+					_matrix.translate(curDelta * 2, 0);
+					drawTextFieldTo(graphic);
+					_matrix.translate(-curDelta, -curDelta);
+					drawTextFieldTo(graphic);
+					_matrix.translate(0, curDelta * 2);
+					drawTextFieldTo(graphic);
+					//copyTextWithOffset(-curDelta, 0); // left
+					//copyTextWithOffset(curDelta * 2, 0); // right
+					//copyTextWithOffset(-curDelta, -curDelta); // up
+					//copyTextWithOffset(0, curDelta * 2); // down
+					
+					_matrix.translate(0, -curDelta); // return to center
+				}
+
 			case OUTLINE_FAST:
 				// Render an outline around the text
 				// (do 4 diagonal offset draw calls)
@@ -1274,6 +1301,11 @@ enum FlxTextBorderStyle
 	 * Outline on all 8 sides
 	 */
 	OUTLINE;
+
+	/**
+	 * Outline on 4 sides
+	 */
+	OUTLINE_CARDINAL;
 
 	/**
 	 * Outline, optimized using only 4 draw calls (might not work for narrow and/or 1-pixel fonts)
